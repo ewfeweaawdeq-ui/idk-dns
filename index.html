@@ -72,6 +72,8 @@ transition:transform .15s ease,filter .15s ease;
 }
 .btn:active{transform:scale(.985);filter:brightness(1.06)}
 .btn svg{width:20px;height:20px}
+.fallback{text-align:center;font-size:12.5px;color:var(--dim);margin-top:10px}
+.fallback a{color:#9db4ff;text-decoration:underline}
 .copyrow{display:flex;gap:8px;margin-top:10px}
 .copyrow input{
 flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--line);
@@ -205,6 +207,7 @@ h1{font-size:26px}.wrap{padding:22px 14px 50px}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
       تثبيت الملف الآن
     </a>
+    <p class="fallback" id="fb">إذا ما اشتغل الزر على جهازك، <a href="idk-plus-dns.mobileconfig">نزّل الملف من هنا</a> وبعدها افتحه من تطبيق «الملفات».</p>
     <div class="copyrow">
       <input id="link" value="https://ewfeweaawdeq-ui.github.io/idk-dns/idk-plus-dns.mobileconfig" readonly>
       <button id="copyBtn">نسخ</button>
@@ -313,6 +316,30 @@ h1{font-size:26px}.wrap{padding:22px 14px 50px}
     function fb(){inp.select();inp.setSelectionRange(0,99999);try{document.execCommand('copy')}catch(e){}btn.classList.add('done');btn.textContent='تم';show();
       setTimeout(function(){btn.classList.remove('done');btn.textContent='نسخ'},1600)}
   });
+})();
+</script>
+
+<script>
+(function(){
+  var b=document.getElementById('installBtn');
+  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!isIOS) return;
+  b.addEventListener('click',function(e){
+    e.preventDefault();
+    var url='idk-plus-dns.mobileconfig';
+    var done=false;
+    function fallback(){ if(!done){done=true;window.location.href=url;} }
+    try{
+      fetch(url,{cache:'no-store'}).then(function(r){return r.arrayBuffer()}).then(function(buf){
+        try{
+          var blob=new Blob([buf],{type:'application/x-apple-aspen-config'});
+          var u=URL.createObjectURL(blob);
+          window.location.href=u;
+          setTimeout(function(){ if(document.visibilityState==='visible'){ fallback(); } },1200);
+        }catch(err){ fallback(); }
+      }).catch(fallback);
+    }catch(err){ fallback(); }
+  },false);
 })();
 </script>
 </body>
